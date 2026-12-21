@@ -12,6 +12,8 @@ import overpass
 from streetnames import normalize_streetname
 import re
 import enum
+import pprint
+from collections import defaultdict
 
 FILTERED_SUFFIX = "_filtered"
 
@@ -35,8 +37,11 @@ def filter_address_files(list_of_filenames):
     return overall_count, filtered_count
 
 def get_village_from_filename(filename):
-    m = re.search("\d+_([^_]+)_", filename)
-    return m.group(1)
+    m = re.search(r"\d+_([^_]+)_", filename)
+    try:
+        return m.group(1)
+    except:
+        return ""
 
 def filter_address_file(filename, addresses):
     tree = ET.parse(filename)
@@ -48,7 +53,11 @@ def filter_address_file(filename, addresses):
     has_local_addresses = None
     streets = None
     place_exists = None
-
+    num_addresses_at_position = defaultdict(int)
+    for node in root.findall('node'):
+        #TODO: should consider all BEV addresses and not just the single file
+        num_addresses_at_position[(float(node.get("lat")), float(node.get("lon")))] += 1
+    
     for node in root.findall('node'):
         overall_count += 1
         tags = {}
@@ -67,11 +76,16 @@ def filter_address_file(filename, addresses):
             error_file.write("%s %s\n" % (street, str(tags)))
             error_file.close()
         housenumber = tags["addr:housenumber"].lower()
+        p1 = (float(node.get("lat")), float(node.get("lon")))
+        if num_addresses_at_position[p1] > 1:
+            root.remove(node)
+            # remove from overall count as it isn't even considered valid
+            overall_count -= 1
+            continue
         if street in addresses:
             if has_local_addresses is None:
                 has_local_addresses = True
             if housenumber in addresses[street]:
-                p1 = (float(node.get("lat")), float(node.get("lon")))
                 for adr in addresses[street][housenumber]:
                     p2 = (float(adr["lat"]), float(adr["lon"]))
                     dist = get_distance(p1, p2)
@@ -150,15 +164,14 @@ def filter_address_file(filename, addresses):
                     #has_fixme = add_fixme(node, BevFixme.NO_OSM_BUILDING)
     directory, filename = os.path.split(os.path.abspath(filename))
     filtered_directory = "%s%s" % (directory, FILTERED_SUFFIX)
-    if not os.path.exists(filtered_directory):
-        os.mkdir(filtered_directory)
     filtered_filename = "%s%s.osm" % (filename[:-4], FILTERED_SUFFIX)
     filtered_path = os.path.join(filtered_directory, filtered_filename)
     if not root.find('node') is None:
+        if not os.path.exists(filtered_directory):
+            os.mkdir(filtered_directory)
         tree.write(filtered_path)
     elif os.path.exists(filtered_path):
         os.remove(filtered_path)
-        # TODO: directory empty?
     return filtered_count, overall_count
 
 class BevFixme(enum.Enum):
