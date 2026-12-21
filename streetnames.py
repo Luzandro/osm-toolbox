@@ -29,13 +29,14 @@ ABBREVIATIONS = {
     "Rückert": "Friedrich Rückert",
     "Rosegger": "Peter Rosegger",
     "Nestroy": "Johann Nestroy",
-    "Billroth": "Theodor Billroth"
+    "Billroth": "Theodor Billroth",
+    "Fanningberg": "Faningberg"
 }
 
 NAMES = ('Ad.', 'Adam', 'Adalbert', 'Adolf', 'Alexander', 'Alfons', 'Alfred', 'Alois', 'Alphons', 'Amadeus', 'Amand', 'Ambros', 'Ant.', 'Anselm', 'Anton', 'Arthur', 'Aug.', 'August',
     'Balthasar', 'Bernhard', 'Bertha',
     'Christoph', 'Clemens', 'Conrad',
-    'Egon', 'Engelbert',
+    'Ed.', 'Eduard', 'Egon', 'Engelbert',
     'Felix', 'Ferd.', 'Ferdinand', 'Franz', 'Fr.', 'Friedr.', 'Friedrich',
     'Georg', 'Gottfr.', 'Gottfried', 'Gottlieb', 'Gustav',
     'Hans', 'Heinr.', 'Heinrich', 'Herbert', 'Hertha', 'Herta', 'Hironimus', 'Hugo', 
@@ -44,7 +45,7 @@ NAMES = ('Ad.', 'Adam', 'Adalbert', 'Adolf', 'Alexander', 'Alfons', 'Alfred', 'A
     'Karl', 
     'Leop.', 'Leopold', 'Ludwig',
     'Maria', 'Mathias', 'Max', 'Michael', 'Moritz', 'Mich.', 'Michel',
-    'Nikolaus',
+    'Nikolaus', 'Nik.', 'Nepomuk', 'Nep.',
     'Oskar', 'Ottokar', 'Otto',
     'Richard', 'Robert', 'Rudolf', 
     'Sebastian', 
@@ -57,7 +58,7 @@ NAMES = ('Ad.', 'Adam', 'Adalbert', 'Adolf', 'Alexander', 'Alfons', 'Alfred', 'A
 ''' strips whitespace/dash, ß->ss, ignore case '''
 def normalize_streetname(street, expand_abbreviations=True, ignore_street_postfix=False):
     valid_chars = string.ascii_letters + string.digits + "üäö.,()/;+ -'\"*`"
-    translation_table = str.maketrans("áčéěëèíóőřšúž*`", "aceeeeioorsuz  ")
+    translation_table = str.maketrans("áčćéěëèíóőřšúž*`", "acceeeeioorsuz  ")
     s = street.replace("ß", "ss").lower()
     s = s.replace("\xa0", "") # non breaking space
     s = s.replace("&", "+")
@@ -87,7 +88,7 @@ def normalize_streetname(street, expand_abbreviations=True, ignore_street_postfi
             s = s.replace(key, value)
     if not all([char in valid_chars for char in s]):
         raise ValueError("non ascii character found in street name: ", s)
-    s = s.replace(" ", "").replace("-", "").replace("'", "").replace('"', "").lower()
+    s = s.replace(" ", "").replace("-", "").replace("'", "").replace('"', "").replace(",", "").replace("/", "").lower()
     if ignore_street_postfix:
         if s.endswith("strasse"):
             s = s[:-7]
