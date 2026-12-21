@@ -30,7 +30,7 @@ ABBREVIATIONS = {
     "Rosegger": "Peter Rosegger",
     "Nestroy": "Johann Nestroy",
     "Billroth": "Theodor Billroth",
-    "Fanningberg": "Faningberg"
+    "Fanningberg": "Faningberg" # https://www.openstreetmap.org/changeset/168640595
 }
 
 NAMES = ('Ad.', 'Adam', 'Adalbert', 'Adolf', 'Alexander', 'Alfons', 'Alfred', 'Alois', 'Alphons', 'Amadeus', 'Amand', 'Ambros', 'Ant.', 'Anselm', 'Anton', 'Arthur', 'Aug.', 'August',
